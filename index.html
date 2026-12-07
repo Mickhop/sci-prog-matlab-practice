@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="th" data-edition="pages">
+<head>
+  <meta name="robots" content="noindex">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ฝึกเขียนและตรวจ MATLAB สำหรับ Scientific Programming Final">
+  <title>MATLAB Practice · Scientific Programming Final</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">&gt;_</span><div><strong>MATLAB Practice</strong><span>Scientific Programming Final</span></div></div>
+    <span id="engine" class="engine" role="status">กำลังตรวจตัวรัน…</span>
+  </header>
+  <div class="layout">
+    <aside class="sidebar" aria-label="รายการโจทย์">
+      <div class="progress">
+        <div><strong>ความคืบหน้า</strong><span id="progress-text">0 / 0 ข้อ</span></div>
+        <progress id="progress" value="0" max="1" aria-label="ความคืบหน้า"></progress>
+      </div>
+      <nav id="problems"></nav>
+      <details id="source-gaps"><summary>ความครบถ้วนของภาพต้นฉบับ</summary><p></p></details>
+    </aside>
+    <main class="workspace">
+      <pre id="engine-error" class="notice" hidden></pre>
+      <p id="loading" role="status">กำลังโหลดโจทย์…</p>
+      <div id="practice" hidden>
+        <section class="problem" aria-labelledby="title">
+          <div id="group" class="group-label"></div>
+          <h1 id="title" lang="en"></h1>
+          <div class="source" id="source"></div>
+          <p id="prompt" lang="en"></p>
+          <table id="problem-table" lang="en" hidden></table>
+          <p class="notice" id="note" hidden></p>
+          <h2>ตัวอย่าง</h2>
+          <div id="examples" class="examples"></div>
+        </section>
+        <section aria-labelledby="editor-label" class="editor-card">
+          <div class="editor-header">
+            <div><h2 id="editor-label">เขียนโค้ด</h2><code id="filename"></code></div>
+            <div class="controls"><span id="save-status" role="status"></span><button type="button" class="quiet" id="reset">คืนโค้ดเริ่มต้น</button></div>
+          </div>
+          <div class="editor-surface">
+            <pre id="line-numbers" aria-hidden="true">1</pre>
+            <textarea id="code" aria-label="MATLAB code" aria-describedby="keyboard" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+          </div>
+          <div class="editor-footer">
+            <span id="keyboard"><kbd>Enter</kbd> ย่อหน้าและเติม <code>end</code><span id="run-shortcut"> · <kbd>Ctrl</kbd> + <kbd>Enter</kbd> เพื่อ Run</span></span>
+            <div id="local-controls" class="controls">
+              <button type="button" id="run" class="secondary" title="รันตัวอย่างที่แสดง">Run</button>
+              <button type="button" id="check" class="primary" title="ตรวจตัวอย่างและเคสเพิ่มเติม">Check</button>
+            </div>
+            <div id="online-controls" class="controls" hidden>
+              <button type="button" id="download-code" class="secondary">ดาวน์โหลด .m</button>
+              <a class="primary" href="https://matlab.mathworks.com/" target="_blank" rel="noopener">เปิด MATLAB Online</a>
+            </div>
+          </div>
+        </section>
+        <section id="local-results" class="results" aria-labelledby="results-label">
+          <h2 id="results-label">ผลรัน</h2>
+          <div id="results" aria-live="polite">Run ใช้ตัวอย่างที่แสดง ส่วน Check ตรวจเคสเพิ่มเติม</div>
+        </section>
+        <section class="help" aria-label="คำใบ้และเฉลย">
+          <details><summary>Hint 1 · แนวคิด</summary><p id="hint1"></p></details>
+          <details><summary>Hint 2 · คำสั่งและโครงโค้ด</summary><p id="hint2"></p></details>
+          <details id="solution"><summary>เปิดเฉลย</summary><pre id="solution-code"></pre></details>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
