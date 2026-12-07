@@ -122,7 +122,10 @@ function renderNav() {
       button.append(label, node('span', '', 'status'));
       button.addEventListener('click', () => {
         select(problem);
-        if (window.matchMedia('(max-width: 760px)').matches) $('title').scrollIntoView();
+        if ($('problem-picker').open) {
+          $('problem-picker').close();
+          requestAnimationFrame(() => jumpTo('title'));
+        }
       });
       section.append(button);
       navItems.set(problem.id, button);
@@ -132,6 +135,44 @@ function renderNav() {
   $('progress').max = problems.length;
   refreshProgress();
 }
+
+const compactLayout = matchMedia('(max-width: 760px)');
+const picker = $('problem-picker');
+const editor = $('code');
+
+function jumpTo(id) {
+  const target = $(id);
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'start' });
+}
+
+function filterProblems() {
+  const terms = $('search-problems').value.toLocaleLowerCase().trim().split(/\s+/);
+  let matches = 0;
+  for (const problem of problems) {
+    const entry = [problem.title, problem.filename, problem.topic, groups[problem.group]].join(' ').toLocaleLowerCase();
+    const show = terms.every(term => entry.includes(term));
+    navItems.get(problem.id).hidden = !show;
+    matches += Number(show);
+  }
+  for (const section of $('problems').children) section.hidden = !section.querySelector('button:not([hidden])');
+  $('no-problems').hidden = matches > 0;
+}
+
+$('open-picker').addEventListener('click', () => {
+  $('picker-body').append($('problem-list'));
+  picker.showModal();
+});
+$('close-picker').addEventListener('click', () => picker.close());
+picker.addEventListener('close', () => {
+  document.querySelector('.sidebar').append($('problem-list'));
+});
+compactLayout.addEventListener('change', event => {
+  if (!event.matches && picker.open) picker.close();
+});
+$('search-problems').addEventListener('input', filterProblems);
+$('jump-editor').addEventListener('click', () => jumpTo('code'));
+$('jump-hints').addEventListener('click', () => jumpTo('practice-help'));
 
 function updateButtons() {
   const unavailable = !engine || (selected?.matlabOnly && engine.name !== 'MATLAB');
@@ -332,21 +373,38 @@ function alreadyClosed(lines, indent) {
 
 $('code').addEventListener('input', updateCode);
 $('code').addEventListener('scroll', () => { $('line-numbers').scrollTop = $('code').scrollTop; });
+const editorKeys = document.querySelector('.editor-keys');
+editorKeys.addEventListener('pointerdown', event => {
+  if (event.target.closest('button') && document.activeElement === editor) event.preventDefault();
+});
+editorKeys.addEventListener('click', event => {
+  const key = event.target.closest('button');
+  if (!key) return;
+  const { insert, close = '' } = key.dataset;
+  const { selectionStart: start, selectionEnd: end } = editor;
+  const selectedText = close ? editor.value.slice(start, end) : '';
+  editor.focus({ preventScroll: true });
+  replaceEditorText(start, end, insert + selectedText + close, start + insert.length + selectedText.length);
+});
+
+function replaceEditorText(start, end, text, caret) {
+  editor.setSelectionRange(start, end);
+  // Chromium's insertText preserves the textarea's native undo history.
+  if (!document.execCommand('insertText', false, text)) {
+    editor.setRangeText(text, start, end);
+    updateCode();
+  }
+  editor.setSelectionRange(caret, caret);
+}
+
 $('code').addEventListener('beforeinput', event => {
-  const editor = event.currentTarget;
   const end = editor.selectionEnd;
   if (event.inputType !== 'insertLineBreak' || event.isComposing || !event.cancelable || editor.selectionStart !== end) return;
 
   const edit = autoIndent(editor.value, end);
   if (edit.text === '\n') return;
   event.preventDefault();
-  editor.setSelectionRange(edit.start, end);
-  // Chromium's insertText preserves the textarea's native undo history.
-  if (!document.execCommand('insertText', false, edit.text)) {
-    editor.setRangeText(edit.text, edit.start, end);
-    updateCode();
-  }
-  editor.setSelectionRange(edit.caret, edit.caret);
+  replaceEditorText(edit.start, end, edit.text, edit.caret);
 });
 $('code').addEventListener('keydown', event => {
   if (event.isComposing) return;
@@ -355,9 +413,7 @@ $('code').addEventListener('keydown', event => {
     run(event.shiftKey ? 'check' : 'run');
   } else if (event.key === 'Tab' && !event.shiftKey) {
     event.preventDefault();
-    const editor = $('code');
-    editor.setRangeText('    ', editor.selectionStart, editor.selectionEnd, 'end');
-    updateCode();
+    replaceEditorText(editor.selectionStart, editor.selectionEnd, indentStep, editor.selectionStart + indentStep.length);
   }
 });
 $('reset').addEventListener('click', () => {
@@ -414,9 +470,11 @@ try {
   ({ problems, groups } = payload);
   $('source-gaps').querySelector('p').textContent = payload.sourceGaps;
   renderNav();
+  filterProblems();
   select(problems.find(item => '#' + item.id === location.hash) || problems[0]);
   $('loading').hidden = true;
   $('practice').hidden = false;
+  document.querySelector('.mobile-actions').hidden = false;
 } catch (error) {
   $('loading').textContent = 'โหลดโจทย์ไม่ได้ · ' + error.message;
 }
